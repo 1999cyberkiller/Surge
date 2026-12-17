@@ -20,6 +20,11 @@ if [ "${1:-}" = "uninstall" ]; then
   exit 0
 fi
 
+# Validate the same PATH used by launchd before changing the task.
+PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" python3 -B -c 'import sys; sys.exit(sys.version_info < (3, 8))' || {
+  echo "需要 Python 3.8+，且 launchd 的 PATH 必须能找到 python3" >&2
+  exit 1
+}
 [ -d "$SRC" ] || { echo "找不到 Surge 配置目录：$SRC（可用 SURGE_SRC=... 指定）"; exit 1; }
 chmod +x "$SCRIPT"
 mkdir -p "$HOME/Library/LaunchAgents" "$(dirname "$LOG")"
@@ -67,4 +72,4 @@ launchctl bootstrap "$DOMAIN" "$PLIST"
 echo "已安装 $LABEL"
 echo "  监听目录：$SRC"
 echo "  日志：    $LOG"
-echo "  立即运行：launchctl kickstart -k $DOMAIN/$LABEL"
+echo "  立即运行：launchctl kickstart $DOMAIN/$LABEL"
